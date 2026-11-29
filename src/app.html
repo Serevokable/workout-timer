@@ -1,0 +1,229 @@
+<title>Workout Timer</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+/* Layout: one column, one screen at a time. The player is a floor-readable countdown with controls pinned at the bottom. */
+:root {
+  --bg: #0e1113;          /* floor: near-black with a cool bias */
+  --surface: #181c20;
+  --line: #2b3137;
+  --fg: #f1f3f4;
+  --muted: #9aa4ad;
+  --hold: #ffb21e;        /* amber, like an LED interval clock: the one accent */
+  --rest: #79aefc;        /* rest and switch */
+  --danger: #ff6b5b;
+  --font-num: "Barlow Condensed", "Roboto Condensed", "Arial Narrow", sans-serif;
+  --font-body: "Barlow", "Roboto", system-ui, sans-serif;
+  color-scheme: dark;
+}
+html, body { height: 100%; }
+body {
+  background: var(--bg); color: var(--fg);
+  font: 500 1.0625rem/1.45 var(--font-body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  -webkit-tap-highlight-color: transparent;
+}
+main { max-width: 640px; margin: 0 auto; }
+section { padding-block: 16px 32px; display: flex; flex-direction: column; gap: 20px; }
+h1, h2 { font-family: var(--font-num); font-weight: 700; letter-spacing: 0.01em; text-wrap: balance; margin: 0; line-height: 1.05; }
+h1 { font-size: 2.25rem; }
+h2 { font-size: 0.95rem; text-transform: uppercase; letter-spacing: 0.12em; color: var(--muted); }
+p { margin: 0; }
+.muted { color: var(--muted); }
+button, .btn {
+  font: 600 1.125rem var(--font-body); color: var(--fg);
+  background: var(--surface); border: 2px solid var(--line); border-radius: 10px;
+  min-height: 56px; padding: 0 18px; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+}
+button:focus-visible, input:focus-visible, textarea:focus-visible, .btn:focus-within { outline: 3px solid var(--hold); outline-offset: 2px; }
+button:disabled { opacity: 0.4; cursor: default; }
+button.primary { background: var(--hold); border-color: var(--hold); color: #14110a; }
+button.danger { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 45%, var(--line)); }
+button.link { background: none; border: none; min-height: 44px; padding: 0 4px; color: var(--muted); font-weight: 500; }
+.topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.row { display: flex; gap: 12px; flex-wrap: wrap; }
+.row > * { flex: 1 1 0; }
+
+/* library */
+.brand { font-family: var(--font-num); font-size: 1.1rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--hold); }
+.group { display: flex; flex-direction: column; gap: 12px; }
+.card {
+  display: flex; flex-direction: column; align-items: stretch; gap: 10px; text-align: left;
+  padding: 18px; min-height: 0; border-radius: 12px; width: 100%;
+}
+.card-name { font-family: var(--font-num); font-size: 1.6rem; font-weight: 700; line-height: 1.1; }
+.card-meta { display: flex; flex-wrap: wrap; gap: 6px 16px; color: var(--muted); font-size: 0.95rem; font-weight: 500; }
+.card-meta b { color: var(--hold); font-variant-numeric: tabular-nums; }
+.empty { color: var(--muted); padding: 14px 0; border-top: 1px dashed var(--line); }
+
+/* workout */
+.ex-list { list-style: none; margin: 0; padding: 0; counter-reset: ex; border-top: 1px solid var(--line); }
+.ex-list li { counter-increment: ex; display: grid; grid-template-columns: 2rem 1fr; gap: 2px 8px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.ex-list li::before { content: counter(ex); grid-row: span 2; font-family: var(--font-num); font-size: 1.4rem; color: var(--muted); }
+.ex-name { font-weight: 600; min-width: 0; }
+.ex-do { color: var(--muted); font-size: 0.95rem; min-width: 0; }
+#wk-start { min-height: 84px; font-family: var(--font-num); font-size: 2rem; letter-spacing: 0.06em; text-transform: uppercase; }
+.confirm { background: var(--surface); border: 2px solid var(--line); border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+
+/* player */
+#screen-player { --phase: var(--fg); min-height: 100%; padding-block: 12px 16px; gap: 14px; }
+#screen-player[data-kind="hold"] { --phase: var(--hold); }
+#screen-player[data-kind="rest"], #screen-player[data-kind="switch"] { --phase: var(--rest); }
+.pl-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.pl-head > div { min-width: 0; }
+#pl-ex { font-size: clamp(1.8rem, 7vw, 2.6rem); }
+#pl-sub { font-family: var(--font-num); font-size: 1.5rem; font-weight: 600; color: var(--hold); margin-top: 4px; min-height: 1.2em; }
+#pl-total-wrap { text-align: right; font-variant-numeric: tabular-nums; flex: none; }
+#pl-total { font-family: var(--font-num); font-size: 1.6rem; font-weight: 600; }
+#pl-total-wrap small { display: block; color: var(--muted); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.1em; }
+#pl-total-wrap.ten #pl-total { color: var(--hold); }
+#pl-ten { background: var(--surface); border-left: 4px solid var(--hold); padding: 10px 14px; border-radius: 6px; }
+.stage { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px; padding-block: 4px; }
+#pl-phase { font-family: var(--font-num); font-size: 1.9rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--phase); }
+#pl-count { font-family: var(--font-num); font-weight: 700; font-variant-numeric: tabular-nums; font-size: clamp(9rem, 52vw, 19rem); line-height: 0.9; color: var(--phase); }
+.paused #pl-count, .paused #pl-reps-n { opacity: 0.35; }
+.bar { width: 100%; height: 10px; background: var(--line); border-radius: 5px; overflow: hidden; margin-top: 10px; }
+#pl-bar { height: 100%; background: var(--phase); transform-origin: left; transform: scaleX(0); }
+#pl-extra { color: var(--muted); font-size: 1rem; margin-top: 6px; }
+#pl-reps { display: flex; flex-direction: column; align-items: center; gap: 14px; width: 100%; }
+#pl-reps-n { font-family: var(--font-num); font-size: clamp(7rem, 38vw, 13rem); font-weight: 700; line-height: 0.9; }
+#pl-weight { font-family: var(--font-num); font-size: 1.6rem; color: var(--muted); }
+#pl-done { width: 100%; min-height: 110px; font-family: var(--font-num); font-size: 2.6rem; text-transform: uppercase; letter-spacing: 0.08em; }
+.next { display: flex; gap: 10px; align-items: baseline; border-top: 1px solid var(--line); padding-top: 12px; }
+.next b { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.12em; color: var(--muted); flex: none; }
+#pl-next { font-weight: 600; min-width: 0; }
+#pl-cue-wrap { display: flex; flex-direction: column; gap: 4px; }
+#pl-cue-list { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: 6px; font-size: 1.1rem; }
+#pl-cue-toggle { align-self: flex-start; }
+.controls { display: grid; grid-template-columns: 1fr 1.4fr 1fr; gap: 10px; margin-top: auto; }
+.controls button { min-height: 64px; }
+#pl-pause { font-size: 1.3rem; }
+.paused #pl-pause { background: var(--hold); color: #14110a; border-color: var(--hold); }
+.pl-foot { display: flex; justify-content: space-between; align-items: center; }
+#pl-step { color: var(--muted); font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+
+/* finish */
+#fin-total { font-family: var(--font-num); font-size: clamp(6rem, 30vw, 10rem); font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+
+/* import */
+textarea {
+  width: 100%; box-sizing: border-box; min-height: 14rem; resize: vertical;
+  background: var(--surface); color: var(--fg); border: 2px solid var(--line); border-radius: 10px;
+  padding: 12px; font: 0.95rem/1.45 ui-monospace, "Roboto Mono", monospace;
+}
+.file-btn { position: relative; overflow: hidden; }
+.file-btn input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.error { background: color-mix(in srgb, var(--danger) 14%, var(--surface)); border: 2px solid var(--danger); border-radius: 10px; padding: 12px 14px; }
+.error b { color: var(--danger); margin-right: 6px; }
+.pv-head { line-height: 1.5; }
+
+/* settings */
+.pref { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+.pref label, .pref .lbl { flex: 1; min-width: 0; }
+.pref small { display: block; color: var(--muted); font-weight: 400; font-size: 0.9rem; }
+.pref input[type="checkbox"] { width: 30px; height: 30px; accent-color: var(--hold); }
+.stepper { display: flex; align-items: center; gap: 8px; }
+.stepper button { width: 52px; padding: 0; font-size: 1.5rem; }
+#pf-extra-val { font-family: var(--font-num); font-size: 1.6rem; min-width: 2.6ch; text-align: center; font-variant-numeric: tabular-nums; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<main>
+  <section id="screen-library">
+    <div class="topbar"><span class="brand">Workout Timer</span><button class="link" id="go-prefs">Settings</button></div>
+    <div class="group"><h2>Mobility</h2><div class="group" id="group-mobility"></div></div>
+    <div class="group"><h2>Strength</h2><div class="group" id="group-strength"></div></div>
+    <button id="go-import">Import workout</button>
+  </section>
+
+  <section id="screen-workout" hidden>
+    <div class="topbar"><button class="link" id="wk-back">‹ Workouts</button></div>
+    <div><h1 id="wk-name"></h1><p class="muted" id="wk-meta" style="margin-top:8px"></p></div>
+    <button class="primary" id="wk-start">Start</button>
+    <ol class="ex-list" id="wk-list"></ol>
+    <button class="danger" id="wk-delete">Delete workout</button>
+    <div class="confirm" id="wk-delete-confirm" hidden>
+      <p>Delete this workout from the phone? You can paste it back in with Import.</p>
+      <div class="row"><button id="wk-delete-no">Keep it</button><button class="danger" id="wk-delete-yes">Delete</button></div>
+    </div>
+  </section>
+
+  <section id="screen-player" hidden>
+    <div class="pl-head">
+      <div><h1 id="pl-ex"></h1><p id="pl-sub"></p></div>
+      <div id="pl-total-wrap"><span id="pl-total">0:00</span><small>Total</small></div>
+    </div>
+    <p id="pl-ten" hidden>10 minutes. Counts in full.</p>
+    <div class="stage">
+      <div id="pl-phase"></div>
+      <div id="pl-timed" style="width:100%">
+        <div id="pl-count">0</div>
+        <div class="bar"><div id="pl-bar"></div></div>
+      </div>
+      <div id="pl-reps" hidden>
+        <div id="pl-reps-n"></div>
+        <div id="pl-weight" hidden></div>
+        <button class="primary" id="pl-done">Done</button>
+      </div>
+      <p id="pl-extra" hidden></p>
+    </div>
+    <div class="next"><b>Next</b><span id="pl-next"></span></div>
+    <div id="pl-cue-wrap">
+      <div id="pl-cues"><ul id="pl-cue-list"></ul></div>
+      <button class="link" id="pl-cue-toggle">Hide cues</button>
+    </div>
+    <div class="confirm" id="pl-end-confirm" hidden>
+      <p>End the session now?</p>
+      <div class="row"><button id="pl-end-no">Keep going</button><button class="danger" id="pl-end-yes">End session</button></div>
+    </div>
+    <div class="controls">
+      <button id="pl-back">‹ Back</button>
+      <button id="pl-pause">Pause</button>
+      <button id="pl-skip">Skip</button>
+    </div>
+    <div class="pl-foot"><span id="pl-step"></span><button class="link" id="pl-end">End</button></div>
+  </section>
+
+  <section id="screen-finish" hidden>
+    <span class="brand">Session finished</span>
+    <h1 id="fin-name"></h1>
+    <div><div id="fin-total">0:00</div><p class="muted">Total time</p></div>
+    <button class="primary" id="fin-done" style="min-height:72px">Done</button>
+  </section>
+
+  <section id="screen-import" hidden>
+    <div class="topbar"><button class="link" id="im-back">‹ Workouts</button></div>
+    <h1>Import workout</h1>
+    <label for="im-text" class="muted">Paste the workout text from Claude, or choose a .txt file.</label>
+    <textarea id="im-text" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="# Workout name&#10;type: mobility&#10;version: 2026-11-27&#10;&#10;## Exercise&#10;do: 2 x 30s"></textarea>
+    <label class="btn file-btn" for="im-file">Choose file<input type="file" id="im-file" accept=".txt,text/plain"></label>
+    <h2>Preview</h2>
+    <div id="im-preview"></div>
+    <div class="confirm" id="im-replace" hidden>
+      <p>A workout called <b id="im-replace-name"></b> is already saved. Replace it with this version?</p>
+      <div class="row"><button id="im-replace-no">Cancel</button><button class="primary" id="im-replace-yes">Replace</button></div>
+    </div>
+    <button class="primary" id="im-save" disabled>Save workout</button>
+  </section>
+
+  <section id="screen-prefs" hidden>
+    <div class="topbar"><button class="link" id="pf-back">‹ Workouts</button></div>
+    <h1>Settings</h1>
+    <div>
+      <div class="pref"><label for="pf-sound">Sound<small>Beeps at 3, 2, 1 and at zero</small></label><input type="checkbox" id="pf-sound"></div>
+      <div class="pref"><label for="pf-vibrate">Vibration<small>Buzzes with each beep</small></label><input type="checkbox" id="pf-vibrate"></div>
+      <div class="pref">
+        <span class="lbl">Extra time on each hold<small>Added to every timed hold. The 5s get-ready countdown comes first either way.</small></span>
+        <div class="stepper"><button id="pf-extra-minus" aria-label="Less extra time">−</button><span id="pf-extra-val">0s</span><button id="pf-extra-plus" aria-label="More extra time">+</button></div>
+      </div>
+    </div>
+    <button id="pf-test">Test beeps</button>
+  </section>
+</main>
+
+<script src="parser.js"></script>
+<script src="default-workout.js"></script>
+<script src="app.js"></script>

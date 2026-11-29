@@ -1,0 +1,42 @@
+# Mobility Routine — Hips, Glutes and Back
+type: mobility
+version: 2026-11-27
+rest: 10s
+switch: 5s
+ready: 5s
+
+## Cat-cow
+do: 8 reps
+cue: On hands and knees, slowly round your back up, then let it sag down.
+cue: Slow and easy. It's a warm-up for the spine.
+
+## Half-kneeling hip flexor stretch
+do: left 2 x 40s, right 1 x 30s
+cue: Kneel on the stretching-side knee (towel under it), other foot in front like a lunge.
+cue: Tuck your tailbone under and squeeze that glute hard, then shift forward only until you feel it at the front of the hip.
+cue: Don't arch your lower back.
+
+## Glute bridge
+do: 2 x 10
+cue: On your back, knees bent, feet flat and hip-width apart.
+cue: Push through your heels, lift until knees, hips and shoulders line up, squeeze and hold 2 sec.
+cue: Feel it in the glutes. If it's hamstrings or back, bring your feet closer and keep your ribs down.
+
+## Side-lying leg raise
+do: right 2 x 12, left 1 x 12
+cue: Bottom knee bent, top leg straight and slightly behind you, toes pointing forward.
+cue: Lift 30-40 cm slowly, lower slowly. Don't roll backwards.
+
+## Figure-4 stretch
+do: 30s each side
+cue: On your back, cross one ankle over the opposite knee and pull that knee towards your chest.
+
+## Nerve floss (seated slider)
+do: 12 reps each leg
+cue: Sit upright. Straighten the knee, pull your toes up and look up.
+cue: Then bend the knee, point your toes and tuck your chin. About a second each way.
+cue: Mild tension at most, never a zing.
+
+## Child's pose
+do: 1 x 30s
+cue: Kneel, sit back on your heels, reach your arms forward and breathe.
