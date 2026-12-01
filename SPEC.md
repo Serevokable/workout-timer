@@ -94,6 +94,8 @@ Version 1 has four screens: Library, Workout, Player and Import. Brad should be 
 - A large Start button.
 - Delete workout, with a confirmation step.
 
+> **Change, 1 Dec 2026:** no rest periods and no auto-start. After each set, side or exercise finishes, the app shows what's next with a big Start button and waits. Tapping Start runs the 5 sec get-ready countdown, then the hold or rep set. This includes side switches. The header's `rest:` and `switch:` lines are still accepted but not used.
+
 **Player.** The app turns the workout into a list of steps, then plays them in order:
 
 1. **Get ready:** before each timed hold, a countdown from the `ready:` time shows the exercise name and side.

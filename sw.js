@@ -1,5 +1,5 @@
 /* Caches the whole app so it works at the gym with no signal. Bump VERSION when any file changes. */
-const VERSION = 'wt-2026-11-30-1';
+const VERSION = 'wt-2026-12-01-1';
 const FILES = ['./', 'index.html', 'parser.js', 'default-workout.js', 'app.js', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(VERSION).then((c) => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', (e) => {

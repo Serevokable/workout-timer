@@ -166,41 +166,40 @@
 
   /*
    * Turn a workout into a flat list of steps.
+   * Every set is: wait (shows what's next, waits for Start) -> ready (countdown) -> hold or reps.
+   * No rests and no auto-start between sets, sides or exercises. The header's rest: and switch:
+   * lines are still accepted so older files import, but the player doesn't use them.
    * opts.extraHold: optional seconds added to every timed hold. Default 0.
-   * Step kinds: ready, hold, reps, switch, rest. Timed steps have `duration` (seconds).
+   * Step kinds: wait, ready, hold, reps. Timed steps have `duration` (seconds).
    */
+  var WAIT_ESTIMATE = 5; // seconds counted per Start tap in the time estimate
+
   function buildSteps(w, opts) {
     var extra = (opts && typeof opts.extraHold === 'number') ? opts.extraHold : 0;
     var steps = [];
+    var prevSide = null;
     w.exercises.forEach(function (ex, exIndex) {
-      var rest = ex.rest !== null && ex.rest !== undefined ? ex.rest : w.rest;
-      var totalSets = ex.units.reduce(function (n, u) { return n + u.sets; }, 0);
-      var setNo = 0;
       var base = { exercise: ex.name, exIndex: exIndex, cues: ex.cues };
       ex.units.forEach(function (u, ui) {
-        if (ui > 0) {
-          var prev = ex.units[ui - 1];
-          if (u.side && prev.side && u.side !== prev.side) {
-            steps.push(Object.assign({}, base, { kind: 'switch', duration: w['switch'], side: u.side, label: 'Switch to ' + u.side }));
-          } else {
-            steps.push(Object.assign({}, base, { kind: 'rest', duration: rest, side: u.side, label: 'Rest' }));
-          }
-        }
         // Sets are counted per side so "left 2 x 40s" reads "Set 1 of 2" on the left.
         var sideSets = ex.units.filter(function (x) { return x.side === u.side; }).reduce(function (n, x) { return n + x.sets; }, 0);
         var sideDone = ex.units.slice(0, ui).filter(function (x) { return x.side === u.side; }).reduce(function (n, x) { return n + x.sets; }, 0);
         for (var s = 0; s < u.sets; s++) {
-          setNo++;
           var info = Object.assign({}, base, { side: u.side, set: sideDone + s + 1, sets: sideSets });
-          if (s > 0) steps.push(Object.assign({}, info, { kind: 'rest', duration: rest, label: 'Rest' }));
-          if (u.kind === 'hold') {
-            steps.push(Object.assign({}, info, { kind: 'ready', duration: w.ready, label: 'Get ready' }));
-            steps.push(Object.assign({}, info, { kind: 'hold', duration: u.value + extra, written: u.value, extra: extra, label: 'Hold' }));
-          } else {
-            steps.push(Object.assign({}, info, { kind: 'reps', reps: u.value, weight: u.weight, estimate: u.value * REP_SECONDS, label: u.value + ' reps' }));
-          }
+          var work = u.kind === 'hold'
+            ? Object.assign({}, info, { kind: 'hold', duration: u.value + extra, written: u.value, extra: extra, label: 'Hold' })
+            : Object.assign({}, info, { kind: 'reps', reps: u.value, weight: u.weight, estimate: u.value * REP_SECONDS, label: u.value + ' reps' });
+          var switching = s === 0 && ui > 0 && u.side && prevSide && u.side !== prevSide;
+          steps.push(Object.assign({}, info, {
+            kind: 'wait', estimate: WAIT_ESTIMATE, switching: !!switching, work: work,
+            label: switching ? 'Switch to ' + u.side : (ui === 0 && s === 0 ? 'Next exercise' : 'Next set')
+          }));
+          steps.push(Object.assign({}, info, { kind: 'ready', duration: w.ready, work: work, label: 'Get ready' }));
+          steps.push(work);
+          prevSide = u.side;
         }
       });
+      prevSide = null;
     });
     return steps;
   }

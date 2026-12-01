@@ -24,6 +24,15 @@
     workouts[d.name] = { text: window.DEFAULT_WORKOUT };
     save(KEY_W, workouts);
   }
+  // When the built-in routine is updated in the app, replace an older saved copy of it.
+  (function upgradeBuiltIn() {
+    try {
+      var d = WT.parseWorkout(window.DEFAULT_WORKOUT), saved = workouts[d.name];
+      if (!saved) return;
+      var old = WT.parseWorkout(saved.text);
+      if (String(old.version) < String(d.version)) { workouts[d.name] = { text: window.DEFAULT_WORKOUT }; save(KEY_W, workouts); }
+    } catch (e) { /* leave saved workouts alone */ }
+  })();
   function parsed(name) { return WT.parseWorkout(workouts[name].text); }
   function opts() { return { extraHold: settings.extraHold }; }
   function mins(secs) { return Math.round(secs / 60) + ' min'; }
@@ -152,7 +161,8 @@
     $('pl-end-confirm').hidden = true;
     show('player', true);
     lockScreen();
-    renderStep();
+    // He already tapped Start on the workout screen, so go straight into the first countdown.
+    if (session.steps[0].kind === 'wait') goTo(1); else renderStep();
     clearInterval(timer);
     timer = setInterval(tick, 100);
   }
@@ -177,9 +187,8 @@
       if (remain <= 0) {
         // Only beep if we're close to the boundary (not after a long throttled gap).
         if (remain > -800) longCue();
-        var carry = st.kind === 'hold' || st.kind === 'ready' || st.kind === 'rest' || st.kind === 'switch' ? -remain : 0;
         var next = session.steps[session.i + 1];
-        goTo(session.i + 1, next && next.duration ? carry : 0);
+        goTo(session.i + 1, next && next.duration ? -remain : 0);
         return tick();
       }
       var secsLeft = Math.ceil(remain / 1000);
@@ -200,15 +209,16 @@
     }
   }
 
+  function workText(w) { return w.kind === 'hold' ? 'Hold ' + WT.formatDuration(w.duration) : w.reps + ' reps' + (w.weight ? ' @ ' + w.weight : ''); }
   function describe(st) {
     if (!st) return 'Finish';
     var side = st.side ? ' · ' + WT.sideLabel(st.side) : '';
-    if (st.kind === 'hold') return st.exercise + side + ' · hold ' + WT.formatDuration(st.duration);
-    if (st.kind === 'reps') return st.exercise + side + ' · ' + st.reps + ' reps';
-    if (st.kind === 'ready') return 'Get ready · ' + st.exercise + side;
-    if (st.kind === 'switch') return 'Switch to ' + st.side + ' · ' + WT.formatDuration(st.duration);
-    return 'Rest ' + WT.formatDuration(st.duration);
+    if (st.kind === 'wait' || st.kind === 'ready') return st.exercise + side + ' · ' + workText(st.work);
+    return st.exercise + side + ' · ' + workText(st);
   }
+  // Index of the "wait" step that starts the set containing step i.
+  function setStart(i) { while (i > 0 && session.steps[i].kind !== 'wait') i--; return i; }
+  var setCount = function () { return session.steps.filter(function (x) { return x.kind === 'wait'; }).length; };
 
   function renderStep() {
     var st = session.steps[session.i];
@@ -219,8 +229,10 @@
     if (st.side) bits.push(WT.sideLabel(st.side));
     if (st.sets > 1) bits.push('Set ' + st.set + ' of ' + st.sets);
     $('pl-sub').textContent = bits.join(' · ');
-    $('pl-phase').textContent = st.kind === 'switch' ? 'Switch to ' + st.side : st.kind === 'reps' ? 'Reps' : st.label;
+    $('pl-phase').textContent = st.kind === 'reps' ? 'Reps' : st.label;
     $('pl-timed').hidden = !st.duration;
+    $('pl-wait').hidden = st.kind !== 'wait';
+    if (st.kind === 'wait') $('pl-wait-what').textContent = workText(st.work);
     $('pl-reps').hidden = st.kind !== 'reps';
     if (st.kind === 'reps') {
       $('pl-reps-n').textContent = st.reps;
@@ -233,16 +245,17 @@
     $('pl-extra').hidden = !(st.kind === 'hold' && st.extra);
     if (st.kind === 'hold' && st.extra) $('pl-extra').textContent = WT.formatDuration(st.written) + ' + ' + st.extra + 's to get set';
     if (st.kind === 'ready') {
-      var h = session.steps[session.i + 1];
-      $('pl-extra').hidden = !h;
-      if (h) $('pl-extra').textContent = 'Then hold ' + WT.formatDuration(h.duration);
+      $('pl-extra').hidden = false;
+      $('pl-extra').textContent = 'Then ' + workText(st.work).toLowerCase();
     }
     $('pl-cue-list').innerHTML = (st.cues || []).map(function (c) { return '<li>' + esc(c) + '</li>'; }).join('');
     $('pl-cue-wrap').hidden = !(st.cues && st.cues.length);
-    $('pl-next').textContent = describe(session.steps[session.i + 1]);
-    $('pl-skip').textContent = st.kind === 'rest' ? 'Skip rest' : 'Skip';
+    var nx = session.i + 1;
+    while (nx < session.steps.length && session.steps[nx].kind !== 'wait') nx++;
+    $('pl-next').textContent = describe(session.steps[nx]);
     $('pl-back').disabled = session.i === 0;
-    $('pl-step').textContent = 'Step ' + (session.i + 1) + ' of ' + session.steps.length;
+    var setNo = session.steps.slice(0, session.i + 1).filter(function (x) { return x.kind === 'wait'; }).length || 1;
+    $('pl-step').textContent = 'Set ' + setNo + ' of ' + setCount();
     renderPause();
   }
   function renderPause() {
@@ -277,8 +290,18 @@
 
   $('pl-pause').onclick = function () { session.paused ? resume() : pause(); };
   $('pl-done').onclick = function () { unlockAudio(); tone(660, 0.08); goTo(session.i + 1); };
-  $('pl-skip').onclick = function () { goTo(session.i + 1); };
-  $('pl-back').onclick = function () { goTo(session.i - 1); };
+  $('pl-go').onclick = function () { unlockAudio(); goTo(session.i + 1); };
+  // Skip jumps to the next set's Start screen. Back goes to this set's Start screen, or the previous set's if already there.
+  $('pl-skip').onclick = function () {
+    var j = session.i + 1;
+    while (j < session.steps.length && session.steps[j].kind !== 'wait') j++;
+    goTo(j);
+  };
+  $('pl-back').onclick = function () {
+    var j = setStart(session.i);
+    if (j === session.i) j = setStart(Math.max(0, j - 1));
+    goTo(j);
+  };
   $('pl-end').onclick = askEnd;
   $('pl-end-no').onclick = function () { $('pl-end-confirm').hidden = true; };
   $('pl-end-yes').onclick = function () { $('pl-end-confirm').hidden = true; finish(); };

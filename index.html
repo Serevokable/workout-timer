@@ -77,7 +77,7 @@ button.link { background: none; border: none; min-height: 44px; padding: 0 4px; 
 /* player */
 #screen-player { --phase: var(--fg); min-height: 100%; padding-block: 12px 16px; gap: 14px; }
 #screen-player[data-kind="hold"] { --phase: var(--hold); }
-#screen-player[data-kind="rest"], #screen-player[data-kind="switch"] { --phase: var(--rest); }
+#screen-player[data-kind="wait"] { --phase: var(--rest); }
 .pl-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
 .pl-head > div { min-width: 0; }
 #pl-ex { font-size: clamp(1.8rem, 7vw, 2.6rem); }
@@ -97,7 +97,9 @@ button.link { background: none; border: none; min-height: 44px; padding: 0 4px; 
 #pl-reps { display: flex; flex-direction: column; align-items: center; gap: 14px; width: 100%; }
 #pl-reps-n { font-family: var(--font-num); font-size: clamp(7rem, 38vw, 13rem); font-weight: 700; line-height: 0.9; }
 #pl-weight { font-family: var(--font-num); font-size: 1.6rem; color: var(--muted); }
-#pl-done { width: 100%; min-height: 110px; font-family: var(--font-num); font-size: 2.6rem; text-transform: uppercase; letter-spacing: 0.08em; }
+#pl-wait { display: flex; flex-direction: column; align-items: center; gap: 18px; width: 100%; padding-block: 12px; }
+#pl-wait-what { font-family: var(--font-num); font-size: clamp(3rem, 15vw, 5.5rem); font-weight: 700; line-height: 1; }
+#pl-go, #pl-done { width: 100%; min-height: 110px; font-family: var(--font-num); font-size: 2.6rem; text-transform: uppercase; letter-spacing: 0.08em; }
 .next { display: flex; gap: 10px; align-items: baseline; border-top: 1px solid var(--line); padding-top: 12px; }
 .next b { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.12em; color: var(--muted); flex: none; }
 #pl-next { font-weight: 600; min-width: 0; }
@@ -168,6 +170,10 @@ textarea {
       <div id="pl-timed" style="width:100%">
         <div id="pl-count">0</div>
         <div class="bar"><div id="pl-bar"></div></div>
+      </div>
+      <div id="pl-wait" hidden>
+        <div id="pl-wait-what"></div>
+        <button class="primary" id="pl-go">Start</button>
       </div>
       <div id="pl-reps" hidden>
         <div id="pl-reps-n"></div>

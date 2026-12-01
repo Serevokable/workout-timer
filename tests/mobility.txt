@@ -1,14 +1,18 @@
 # Mobility Routine — Hips, Glutes and Back
 type: mobility
-version: 2026-11-27
-rest: 10s
-switch: 5s
+version: 2026-12-01
 ready: 5s
 
 ## Cat-cow
 do: 8 reps
 cue: On hands and knees, slowly round your back up, then let it sag down.
 cue: Slow and easy. It's a warm-up for the spine.
+
+## Adductor rock-back (groin)
+do: 8 reps each side
+cue: Stay on hands and knees and straighten one leg out to the side, foot flat, toes pointing forward.
+cue: Keep your back flat and slowly rock your hips back towards your heels until you feel it along the inner thigh, then rock forward again.
+cue: If it pulls behind the knee, bend that knee a little.
 
 ## Half-kneeling hip flexor stretch
 do: left 2 x 40s, right 1 x 30s
@@ -19,13 +23,14 @@ cue: Don't arch your lower back.
 ## Glute bridge
 do: 2 x 10
 cue: On your back, knees bent, feet flat and hip-width apart.
-cue: Push through your heels, lift until knees, hips and shoulders line up, squeeze and hold 2 sec.
-cue: Feel it in the glutes. If it's hamstrings or back, bring your feet closer and keep your ribs down.
+cue: Push through your heels, lift until knees, hips and shoulders are in a line, squeeze and hold 2 sec at the top.
+cue: Feel it in the glutes. If it's hamstrings or back, bring your feet closer to your bum and keep your ribs down.
+cue: Step up when 2 x 10 is easy: single-leg bridges, right side first, with an extra set on the right.
 
 ## Side-lying leg raise
 do: right 2 x 12, left 1 x 12
-cue: Bottom knee bent, top leg straight and slightly behind you, toes pointing forward.
-cue: Lift 30-40 cm slowly, lower slowly. Don't roll backwards.
+cue: Lie on your side, bottom knee bent, top leg straight and slightly behind you, toes pointing forward.
+cue: Lift about 30-40 cm slowly, lower slowly. Don't roll backwards.
 
 ## Figure-4 stretch
 do: 30s each side
@@ -33,9 +38,9 @@ cue: On your back, cross one ankle over the opposite knee and pull that knee tow
 
 ## Nerve floss (seated slider)
 do: 12 reps each leg
-cue: Sit upright. Straighten the knee, pull your toes up and look up.
-cue: Then bend the knee, point your toes and tuck your chin. About a second each way.
-cue: Mild tension at most, never a zing.
+cue: Sit upright on a chair or bench. Straighten one knee, pull your toes towards you and tip your head back to look up.
+cue: Then bend the knee, point your toes and tuck your chin down. Smoothly, about a second each way.
+cue: Mild tension at most, never a zing. If a physio has given you a different version, use theirs.
 
 ## Child's pose
 do: 1 x 30s
