@@ -96,6 +96,8 @@ Version 1 has four screens: Library, Workout, Player and Import. Brad should be 
 
 > **Change, 1 Dec 2026:** no rest periods and no auto-start. After each set, side or exercise finishes, the app shows what's next with a big Start button and waits. Tapping Start runs the 5 sec get-ready countdown, then the hold or rep set. This includes side switches. The header's `rest:` and `switch:` lines are still accepted but not used.
 
+**Change, 23 Dec 2026:** rep sets no longer get the get-ready countdown. Tapping Start goes straight to the reps screen. Timed holds still count down first.
+
 **Player.** The app turns the workout into a list of steps, then plays them in order:
 
 1. **Get ready:** before each timed hold, a countdown from the `ready:` time shows the exercise name and side.
@@ -152,7 +154,7 @@ Export this doc as Markdown and save it in a new repo as `SPEC.md`. Then ask Cla
 
 - [ ] Installs from Chrome and opens full screen
 - [ ] Works with no signal after the first load
-- [ ] Pasting the appendix file shows a correct preview, and the estimated time is 9 to 12 min
+- [ ] Pasting the appendix file shows a correct preview, and the estimated time is 15 to 19 min
 - [ ] Running the whole routine never needs a touch except Done on rep sets
 - [ ] A 40 sec hold lands within 1 sec of a stopwatch
 - [ ] The screen doesn't sleep during a 12 min session
@@ -163,49 +165,81 @@ Export this doc as Markdown and save it in a new repo as `SPEC.md`. Then ask Cla
 
 ## Appendix: current mobility workout
 
-This is the first workout to build in and test against. It matches the [Mobility Routine](https://claude.ai/artifact/PXnyKcnFzPJbtS2zynTQ33) doc as updated on 27 Nov 2026, with nerve flossing in place of the hamstring stretch. When the routine changes, this block gets updated too.
+This is the first workout to build in and test against. It matches the [Mobility Routine](https://claude.ai/artifact/PXnyKcnFzPJbtS2zynTQ33) doc as updated on 23 Dec 2026. When the routine changes, this block gets updated too.
 
 ```
 # Mobility Routine — Hips, Glutes and Back
 type: mobility
-version: 2026-11-27
-rest: 10s
-switch: 5s
+version: 2026-12-23
 ready: 5s
 
 ## Cat-cow
 do: 8 reps
 cue: On hands and knees, slowly round your back up, then let it sag down.
-cue: Slow and easy. It's a warm-up for the spine.
+cue: Slow and easy; it's a warm-up for the spine.
 
-## Half-kneeling hip flexor stretch
-do: left 2 x 40s, right 1 x 30s
-cue: Kneel on the stretching-side knee (towel under it), other foot in front like a lunge.
-cue: Tuck your tailbone under and squeeze that glute hard, then shift forward only until you feel it at the front of the hip.
-cue: Don't arch your lower back.
+## Lying knee rocks
+do: 10 reps
+cue: One rep is a rock to both sides, so 10 each way.
+cue: Lie on your back, knees bent, feet flat and together.
+cue: Let both knees drift slowly to one side, then the other, keeping your shoulders on the floor.
+cue: Go only as far as is comfortable for your lower back.
 
-## Glute bridge
-do: 2 x 10
-cue: On your back, knees bent, feet flat and hip-width apart.
-cue: Push through your heels, lift until knees, hips and shoulders line up, squeeze and hold 2 sec.
-cue: Feel it in the glutes. If it's hamstrings or back, bring your feet closer and keep your ribs down.
-
-## Side-lying leg raise
-do: right 2 x 12, left 1 x 12
-cue: Bottom knee bent, top leg straight and slightly behind you, toes pointing forward.
-cue: Lift 30-40 cm slowly, lower slowly. Don't roll backwards.
+## Open book (upper-back rotation)
+do: 8 reps each side
+cue: Lie on your side, knees bent to 90° and stacked, arms straight out in front with palms together.
+cue: Keep your knees together and down, then sweep your top arm over to the other side, following your hand with your eyes.
+cue: Pause 2–3 sec, breathe out, and come back. Do one side, then roll over.
+cue: The rotation should come from your upper back, not from your knees lifting.
 
 ## Figure-4 stretch
-do: 30s each side
+do: 45s each side
 cue: On your back, cross one ankle over the opposite knee and pull that knee towards your chest.
+
+## Adductor rock-back (groin)
+do: 8 reps each side
+cue: On hands and knees, straighten one leg out to the side, foot flat, toes pointing forward.
+cue: Keep your back flat and slowly rock your hips back towards your heels until you feel it along the inner thigh, then rock forward again.
+cue: If it pulls behind the knee, bend that knee a little.
+
+## Child's pose with side reach
+do: 30s each side
+cue: Kneel, sit back on your heels and reach your arms forward.
+cue: Walk both hands to one side until you feel a stretch down the opposite side of your back, breathe, then swap.
+
+## Half-kneeling hip flexor stretch
+do: 2 x 40s each side
+cue: Kneel on one knee (towel under it), other foot in front like a lunge.
+cue: Tuck your tailbone under and squeeze the glute on the kneeling side, then shift forward only until you feel it at the front of that hip.
+cue: Don't arch your lower back. Swap sides.
 
 ## Nerve floss (seated slider)
 do: 12 reps each leg
-cue: Sit upright. Straighten the knee, pull your toes up and look up.
-cue: Then bend the knee, point your toes and tuck your chin. About a second each way.
-cue: Mild tension at most, never a zing.
+cue: This replaces hamstring stretching. Sit upright on a chair or bench.
+cue: Straighten one knee and pull your toes towards you while you tip your head back to look up.
+cue: Then bend the knee, point your toes and tuck your chin down. Move smoothly, about a second each way.
+cue: Aim for mild tension at most, never a zing. If a physio has given you a different version, use theirs.
 
-## Child's pose
-do: 1 x 30s
-cue: Kneel, sit back on your heels, reach your arms forward and breathe.
+## Ankle rocks, knee to wall
+do: 15 reps each side
+cue: Stand facing a wall, one foot a few centimetres back from it.
+cue: Bend that knee towards the wall, keeping your heel down and your knee in line with your toes, then come back.
+cue: Move the foot further back as it gets easier.
+
+## Supported deep squat
+do: 1 x 1m
+cue: 1 min total. Pause the timer if you want to split it into a few goes.
+cue: Hold a bench or door frame and sink into a squat as low as is comfortable, using your arms to take some of the weight.
+cue: Breathe and shift gently side to side. Heels can lift or rest on a folded towel.
+
+## Wall slides
+do: 10 reps
+cue: Stand with your back against a wall, elbows bent and the backs of your arms on or near it.
+cue: Slide your arms slowly up, then down.
+cue: Keep your ribs down and don't arch your lower back.
+
+## Single-leg balance
+do: 45s each side
+cue: Stand on one leg next to a wall or bench you can grab.
+cue: Keep your hips level and your standing knee soft. Your foot can touch down and go again.
 ```

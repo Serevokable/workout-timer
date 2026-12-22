@@ -13,13 +13,13 @@ test('built-in routine parses', () => {
   const w = WT.parseWorkout(mobility);
   assert.equal(w.name, 'Mobility Routine — Hips, Glutes and Back');
   assert.equal(w.type, 'mobility');
-  assert.equal(w.exercises.length, 8);
-  assert.equal(w.exercises[1].name, 'Adductor rock-back (groin)');
+  assert.equal(w.exercises.length, 12);
+  assert.equal(w.exercises[4].name, 'Adductor rock-back (groin)');
 });
 
-test('built-in estimate is 9 to 13 min', () => {
+test('built-in estimate is 15 to 19 min', () => {
   const secs = WT.estimateSeconds(WT.parseWorkout(mobility));
-  assert.ok(secs >= 540 && secs <= 780, `estimate ${secs}s`);
+  assert.ok(secs >= 900 && secs <= 1140, `estimate ${secs}s`);
 });
 
 test('do: table rows', () => {
@@ -36,15 +36,15 @@ test('do: table rows', () => {
   assert.equal(one('3 x 8 @ 20kg')[0].weight, '20kg');
 });
 
-test('every set waits for Start, then counts down; no rests or auto-start', () => {
+test('every set waits for Start; only timed holds count down; no rests or auto-start', () => {
   const w = WT.parseWorkout(header + 'rest: 10s\nswitch: 5s\nready: 5s\n## A\ndo: left 2 x 40s, right 1 x 30s\n## B\ndo: 2 x 10');
   const steps = WT.buildSteps(w);
   assert.deepEqual(steps.map((s) => s.kind + ':' + (s.duration || s.reps || '') + ':' + (s.side || '')), [
     'wait::left', 'ready:5:left', 'hold:40:left',
     'wait::left', 'ready:5:left', 'hold:40:left',
     'wait::right', 'ready:5:right', 'hold:30:right',
-    'wait::', 'ready:5:', 'reps:10:',
-    'wait::', 'ready:5:', 'reps:10:'
+    'wait::', 'reps:10:',
+    'wait::', 'reps:10:'
   ]);
   assert.equal(steps[6].label, 'Switch to right');
   assert.equal(steps[3].label, 'Next set');
