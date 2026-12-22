@@ -161,7 +161,7 @@
     $('pl-end-confirm').hidden = true;
     show('player', true);
     lockScreen();
-    // He already tapped Start on the workout screen, so go straight into the first countdown.
+    // He already tapped Start on the workout screen, so go straight into the first countdown or rep set.
     if (session.steps[0].kind === 'wait') goTo(1); else renderStep();
     clearInterval(timer);
     timer = setInterval(tick, 100);
@@ -289,8 +289,10 @@
   }
 
   $('pl-pause').onclick = function () { session.paused ? resume() : pause(); };
-  $('pl-done').onclick = function () { unlockAudio(); tone(660, 0.08); goTo(session.i + 1); };
-  $('pl-go').onclick = function () { unlockAudio(); goTo(session.i + 1); };
+  // Start and Done overlap on screen, so ignore the second tap of an accidental double-tap.
+  function doubleTap() { return stepElapsed() < 500; }
+  $('pl-done').onclick = function () { if (doubleTap()) return; unlockAudio(); tone(660, 0.08); goTo(session.i + 1); };
+  $('pl-go').onclick = function () { if (doubleTap()) return; unlockAudio(); goTo(session.i + 1); };
   // Skip jumps to the next set's Start screen. Back goes to this set's Start screen, or the previous set's if already there.
   $('pl-skip').onclick = function () {
     var j = session.i + 1;

@@ -166,7 +166,8 @@
 
   /*
    * Turn a workout into a flat list of steps.
-   * Every set is: wait (shows what's next, waits for Start) -> ready (countdown) -> hold or reps.
+   * A timed set is: wait (shows what's next, waits for Start) -> ready (countdown) -> hold.
+   * A rep set is: wait -> reps. There's no timer to get into position for, so no countdown.
    * No rests and no auto-start between sets, sides or exercises. The header's rest: and switch:
    * lines are still accepted so older files import, but the player doesn't use them.
    * opts.extraHold: optional seconds added to every timed hold. Default 0.
@@ -194,7 +195,7 @@
             kind: 'wait', estimate: WAIT_ESTIMATE, switching: !!switching, work: work,
             label: switching ? 'Switch to ' + u.side : (ui === 0 && s === 0 ? 'Next exercise' : 'Next set')
           }));
-          steps.push(Object.assign({}, info, { kind: 'ready', duration: w.ready, work: work, label: 'Get ready' }));
+          if (u.kind === 'hold') steps.push(Object.assign({}, info, { kind: 'ready', duration: w.ready, work: work, label: 'Get ready' }));
           steps.push(work);
           prevSide = u.side;
         }
